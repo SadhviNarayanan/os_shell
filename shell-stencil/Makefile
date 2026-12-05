@@ -1,20 +1,25 @@
+# -fcommon: globals are defined in headers (needed on GCC >= 10)
+# -fno-pie -no-pie -fno-stack-protector -z execstack: required by HW5 so the
+#   binary can be loaded from the disk image and run inside our OS
+FLAGS = -Wno-builtin-declaration-mismatch -g -O0 -fcommon -fno-pie -no-pie -fno-stack-protector -z execstack
+
 string:
-	gcc -Wno-builtin-declaration-mismatch -g -O0 -Iinclude -I. util/string.c -o bin/string.o -c
+	mkdir -p bin && gcc $(FLAGS) -Iinclude -I. util/string.c -o bin/string.o -c
 
 string_test: string input
-	gcc -Wno-builtin-declaration-mismatch -g -O0 -Iinclude -I. bin/string.o bin/input.o test/string_test.c -o bin/string_test
+	mkdir -p bin && gcc $(FLAGS) -Iinclude -I. bin/string.o bin/input.o test/string_test.c -o bin/string_test
 
 exec:
-	gcc -Wno-builtin-declaration-mismatch -g -O0 -Iinclude -I. src/exec.c -o bin/exec.o -c
+	mkdir -p bin && gcc $(FLAGS) -Iinclude -I. src/exec.c -o bin/exec.o -c
 
 input: string
-	gcc -Wno-builtin-declaration-mismatch -g -O0 -Iinclude -I. src/input.c -o bin/input.o -c
+	mkdir -p bin && gcc $(FLAGS) -Iinclude -I. src/input.c -o bin/input.o -c
 
 shell: exec input
-	gcc -Wno-builtin-declaration-mismatch -g -O0 -Iinclude -I. bin/string.o bin/exec.o bin/input.o test/shell.c -o bin/shell
+	mkdir -p bin && gcc $(FLAGS) -Iinclude -I. bin/string.o bin/exec.o bin/input.o test/shell.c -o bin/shell
 
 readfile: exec input
-	gcc -Wno-builtin-declaration-mismatch -g -O0 -Iinclude -I. bin/string.o bin/exec.o bin/input.o test/readfile.c -o bin/readfile
+	mkdir -p bin && gcc $(FLAGS) -Iinclude -I. bin/string.o bin/exec.o bin/input.o test/readfile.c -o bin/readfile
 
 clean:
 	rm -rf bin/*

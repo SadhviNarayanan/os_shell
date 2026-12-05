@@ -17,22 +17,45 @@ int do_shell() {
         char *command = NULL;
         long command_length = 0;
         while (fgets(input_buffer, BUFFER_SIZE, stdin)) {
+            int first_chunk = (command == NULL);
             command_length += strlen(input_buffer);
-            command = (char *) realloc(command, sizeof(char) * command_length);
+            // +1 for the null terminator
+            command = (char *) realloc(command, sizeof(char) * (command_length + 1));
+            if (first_chunk) {
+                // fresh realloc'd memory is uninitialized; strncat needs a
+                // terminated string to append to
+                command[0] = '\0';
+            }
             command = strncat(command, input_buffer, BUFFER_SIZE);
 
-            if (strstr(command, "\0") != NULL) {
+            // a line longer than BUFFER_SIZE comes in several fgets calls;
+            // the command is complete once we have read its newline
+            if (strstr(command, "\n") != NULL) {
                 // we have reached the end of the command, break!
                 break;
             }
+        }
+
+        if (command == NULL) {
+            // end of input (Ctrl-D, or stdin ran out): leave the shell
+            break;
         }
 
         // clean the messy input string up
         const char *messy = command;
         command_length = handle_user_input(messy, command_length, &command);
 
-        if (strncmp(command, "exit", 4) == 1) {
+        if (command_length <= 0) {
+            // empty line (or bad input): nothing to run, prompt again
+            free(command);
+            userinput_reset();
+            continue;
+        }
+
+        // strncmp returns 0 when the strings match
+        if (strncmp(command, "exit", 4) == 0) {
             // we have reached the end! exit out of the main loop
+            free(command);
             break;
         }
 
@@ -43,13 +66,16 @@ int do_shell() {
         if (child_pid == -1) {
             // this is our child returning from a bad input!
             fprintf(stderr, "Could not execute command \"%s\"...\n", command);
+            free(command);
             return -1;
         } else {
             int stat_loc;
             waitpid(child_pid, &stat_loc, 0);
         }
 
-        // userinput_reset();
+        // free this command and the tokens array before the next prompt
+        free(command);
+        userinput_reset();
     }
 
     return 0;

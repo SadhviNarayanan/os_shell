@@ -1,5 +1,5 @@
-#include "/Users/sadhvinarayanan/shell-stencil/util/string.h"
-#include "/Users/sadhvinarayanan/shell-stencil/include/input.h"
+#include "util/string.h"
+#include "input.h"
 
 #include <errno.h>    // to dump error message
 #include <stdio.h>    // to print output
@@ -100,8 +100,13 @@ main(int argc, char **argv)
     int cmp11 = strncmp("hi", "aello", 3);
     printf("Result of strncmp('hi', 'aello', 3): %d\n", cmp11);
 
-    char *command = NULL;
     const char *messy = "   hello   world    hi  abc  ";
+    // handle_user_input cleans in place, so command must start as a copy of
+    // the messy string (the same way the shell calls it)
+    char *command = malloc(strlen(messy) + 1);
+    for (long i = 0; i <= strlen(messy); i++) {
+        command[i] = messy[i];
+    }
     long command_length = handle_user_input(messy, strlen(messy), &command);
     printf("\n\nResult of handle_user_input('   hello   world    hi  abc  '): %s\n", command);
 
